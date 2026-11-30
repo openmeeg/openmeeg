@@ -94,7 +94,7 @@ if [[ "$BLAS_BACKEND" == "OpenBLAS" ]]; then
     # !=0.3.34.481.4 is required: the Windows wheels from 0.3.34.481.4
     # again ship an unmangled lapacke.h, because the new CMake-based Windows build
     # copies the raw netlib headers over the generated ones
-    # (MacPython/openblas-libs#297).
+    # (https://github.com/MacPython/openblas-libs/pull/296).
     #
     # scipy-openblas64 is the ILP64 (64-bit integer) build; see
     # OpenMEEGMathsOpenBLASConfig.h and USE_SCIPY_OPENBLAS for the consuming side.
