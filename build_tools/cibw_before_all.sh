@@ -91,9 +91,14 @@ if [[ "$BLAS_BACKEND" == "OpenBLAS" ]]; then
     # were not SYMBOLPREFIX-mangled (OpenMathLib/OpenBLAS#5493, fixed upstream),
     # which used to have to be patched up with sed here.
     #
+    # <0.3.34.481.4 is required for now: the Windows wheels from 0.3.34.481.4 on
+    # again ship an unmangled lapacke.h, because the new CMake-based Windows build
+    # copies the raw netlib headers over the generated ones
+    # (MacPython/openblas-libs#297).
+    #
     # scipy-openblas64 is the ILP64 (64-bit integer) build; see
     # OpenMEEGMathsOpenBLASConfig.h and USE_SCIPY_OPENBLAS for the consuming side.
-    python -m pip install "scipy-openblas64>=0.3.31"
+    python -m pip install "scipy-openblas64>=0.3.31,<0.3.34.481.4"
     OPENBLAS_INCLUDE=$(python -c "import scipy_openblas64; print(scipy_openblas64.get_include_dir())")
     OPENBLAS_LIB_DIR=$(python -c "import scipy_openblas64; print(scipy_openblas64.get_lib_dir())")  # somewhere like "/absolute/path/to/site-packages/scipy_openblas64/lib"
     OPENBLAS_LIB_NAME=$(python -c "import scipy_openblas64; print(scipy_openblas64.get_library())")  # typically, "libscipy_openblas64_"
