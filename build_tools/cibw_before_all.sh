@@ -175,6 +175,12 @@ if [[ "$OS" == "linux" ]]; then
 elif [[ "$OS" == "macos" ]]; then
     export VCPKG_DEFAULT_TRIPLET="$VCPKG_TRIPLET"
     export SYSTEM_VERSION_OPT="-DCMAKE_OSX_DEPLOYMENT_TARGET=${MACOS_MIN_VER}"
+    # cibuildwheel.yml skips the ccache action on macos-15-intel (no Homebrew
+    # bottles there), so build without the ccache launcher when it is missing.
+    if ! command -v ccache > /dev/null; then
+        echo "ccache not found, building without it"
+        export DISABLE_CCACHE=1
+    fi
     source ./build_tools/setup_vcpkg_compilation.sh
     # Neither BLAS backend here brings an OpenMP runtime of its own (Accelerate
     # has none, scipy-openblas32 is a pthreads build), so libomp ends up the only

@@ -245,7 +245,7 @@ jobs:
     # Saved only from main, as caches from PRs cannot be used by other branches.
     - name: Setup ccache
       if: ${{ !startsWith(steps.env-vars.outputs.os,'windows') }}
-      uses: hendrikmuhs/ccache-action@v1.2.26
+      uses: hendrikmuhs/ccache-action@v1.2.27
       with:
         key: ${{ github.job }}-${{ steps.env-vars.outputs.os }}-${{ steps.env-vars.outputs.blas }}-${{ steps.env-vars.outputs.blas_version }}-${{ steps.env-vars.outputs.blas_linking }}-${{ steps.env-vars.outputs.python_type }}-${{ steps.env-vars.outputs.python_version }}-${{ steps.env-vars.outputs.numpy_version }}-${{ steps.env-vars.outputs.vtk_version }}
         save: ${{ github.event_name == 'push' }}
@@ -612,7 +612,8 @@ jobs:
         echo "Processing $FNAME"
         test -n "$FNAME"
         test -f "$FNAME"
-        unzip "$FNAME" -d check
+        # Not unzip: it is gone from the Windows image (actions/runner-images#15504)
+        python -m zipfile -e "$FNAME" check
         echo "Contents before:"
         ls -alR check/*
         if [[ "${{steps.env-vars.outputs.os}}" == 'windows'* ]]; then
@@ -635,7 +636,7 @@ jobs:
         #   auditwheel repair "$FNAME"
         fi
         rm -Rf check
-        unzip "$FNAME" -d check
+        python -m zipfile -e "$FNAME" check
         echo "Contents after:"
         ls -alR check/*
         twine check dist/*
