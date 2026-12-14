@@ -4,7 +4,9 @@ set -exo pipefail
 
 BLAS_FILENAME="OpenBLAS-0.3.30-x64.zip"
 curl -LO https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.30/${BLAS_FILENAME}
-unzip ${BLAS_FILENAME} -d openblas
+# unzip is gone from the windows-2025-vs2026 image as of 20261207.335.1
+# (actions/runner-images#15504), so use Python's zipfile instead.
+python -m zipfile -e ${BLAS_FILENAME} openblas
 ls -alR openblas
 export OPENBLAS_LIB=${PWD}/openblas/lib
 export OPENBLAS_INCLUDE=${PWD}/openblas/include

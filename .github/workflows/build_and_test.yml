@@ -612,7 +612,8 @@ jobs:
         echo "Processing $FNAME"
         test -n "$FNAME"
         test -f "$FNAME"
-        unzip "$FNAME" -d check
+        # Not unzip: it is gone from the Windows image (actions/runner-images#15504)
+        python -m zipfile -e "$FNAME" check
         echo "Contents before:"
         ls -alR check/*
         if [[ "${{steps.env-vars.outputs.os}}" == 'windows'* ]]; then
@@ -635,7 +636,7 @@ jobs:
         #   auditwheel repair "$FNAME"
         fi
         rm -Rf check
-        unzip "$FNAME" -d check
+        python -m zipfile -e "$FNAME" check
         echo "Contents after:"
         ls -alR check/*
         twine check dist/*
