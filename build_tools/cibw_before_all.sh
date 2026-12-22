@@ -96,14 +96,16 @@ if [[ "$BLAS_BACKEND" == "OpenBLAS" ]]; then
     # CMake-based Windows build copies the raw netlib headers over the generated
     # ones (fixed by https://github.com/MacPython/openblas-libs/pull/296).
     #
-    # !=0.3.34.481.6 is required: with that fix the Windows wheel now ships
-    # OpenBLAS's CMake-generated lapacke.h, which has every ";" stripped because
-    # the string(REPLACE ...) calls in OpenBLAS's CMakeLists.txt pass the header
-    # contents unquoted, so CMake splits them as a list and drops the separators.
+    # !=0.3.34.481.6 and !=0.3.34.481.7 are required: with that fix the Windows
+    # wheel now ships OpenBLAS's CMake-generated lapacke.h, which has every ";"
+    # stripped because the string(REPLACE ...) calls in OpenBLAS's CMakeLists.txt
+    # pass the header contents unquoted, so CMake splits them as a list and drops
+    # the separators. Fixed in https://github.com/OpenMathLib/OpenBLAS/pull/6322,
+    # but scipy-openblas64 0.3.34.481.x still builds an older OpenBLAS commit.
     #
     # scipy-openblas64 is the ILP64 (64-bit integer) build; see
     # OpenMEEGMathsOpenBLASConfig.h and USE_SCIPY_OPENBLAS for the consuming side.
-    python -m pip install "scipy-openblas64>=0.3.31,!=0.3.34.481.4,!=0.3.34.481.5,!=0.3.34.481.6"
+    python -m pip install "scipy-openblas64>=0.3.31,!=0.3.34.481.4,!=0.3.34.481.5,!=0.3.34.481.6,!=0.3.34.481.7"
     OPENBLAS_INCLUDE=$(python -c "import scipy_openblas64; print(scipy_openblas64.get_include_dir())")
     OPENBLAS_LIB_DIR=$(python -c "import scipy_openblas64; print(scipy_openblas64.get_lib_dir())")  # somewhere like "/absolute/path/to/site-packages/scipy_openblas64/lib"
     OPENBLAS_LIB_NAME=$(python -c "import scipy_openblas64; print(scipy_openblas64.get_library())")  # typically, "libscipy_openblas64_"
