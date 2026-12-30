@@ -670,7 +670,18 @@ jobs:
         # that clobber each other's files, and no rerun of failures, which would
         # hide flaky tests. Each test is itself multithreaded, so cap OpenMP to
         # avoid oversubscription while still exercising it.
-        OMP_NUM_THREADS=2 ctest -C $BUILD_TYPE --output-on-failure
+        if [[ "${{steps.env-vars.outputs.os}}" == 'windows'* && "${{steps.env-vars.outputs.blas}}" == 'OpenBLAS' && "${{steps.env-vars.outputs.blas_linking}}" == 'static' ]]; then
+          # A statically linked OpenBLAS on Windows can hang at process exit
+          # when it TerminateThread()s a pool thread that holds the loader or
+          # heap lock (OpenMathLib/OpenBLAS#6262, fix in #6425). With one thread
+          # there is no pool to tear down. The slowest test here takes about
+          # 30 s, so also fail a hang after 5 minutes rather than CTest's
+          # default 25 (not globally: test_python.py on ubuntu numpydev
+          # thorough takes anywhere from 5 to 18 minutes).
+          export OPENBLAS_NUM_THREADS=1
+          CTEST_TIMEOUT_OPT="--timeout 300"
+        fi
+        OMP_NUM_THREADS=2 ctest -C $BUILD_TYPE --output-on-failure ${CTEST_TIMEOUT_OPT}
 
     - name: Prepare coverage
       if: startsWith(steps.env-vars.outputs.os,'ubuntu')
